@@ -178,3 +178,19 @@ html[lang=ko] #work .control-label { font-family:Arial,sans-serif; }
 #about .work-explanation summary::after { content: '+'; font: 26px/1 Arial,sans-serif; }
 #about .work-explanation[open] summary::after { content: '−'; }
 #about .work-explanation > div { padding-top: 10px; }
+
+/* Candy: the one tool the visitor and the agent share. */
+#work .bar.bottom #candy { position:relative; border:1px solid #101515; background:#00d7e5; width:34px; height:34px; flex:0 0 34px; padding:0!important; display:grid; place-items:center; cursor:pointer; touch-action:manipulation; }
+#work .bar.bottom #candy svg { fill:#ffea00; stroke:#101515; stroke-width:3; stroke-linejoin:round; }
+#work .bar.bottom #candy:disabled { opacity:.32; cursor:default; }
+#work .bar.bottom #candy:focus-visible { outline:0; background:#101515; }
+/* The agent's entire mind: one number per situation and action. */
+#valueTable { border-collapse:collapse; width:100%; margin:0 0 10px; background:#101515d9; font-size:11px; table-layout:fixed; }
+#valueTable[hidden] { display:none; }
+#valueTable th { color:#91b6b8; font-weight:400; text-align:left; padding:4px 4px 4px 0; }
+#valueTable td { color:#b0d9dc; padding:4px 6px; border:1px solid #25474a; font-variant-numeric:tabular-nums; background:linear-gradient(90deg,#00d7e53d var(--v,0%),transparent var(--v,0%)); }
+#valueTable tr.now th { color:#00d7e5; font-weight:700; }
+#valueTable td.chosen { color:#101515; background:#00d7e5; font-weight:700; }
+#valueTable tr:first-child th:first-child { width:25%; }
+#valueTable tr>th:first-child { white-space:nowrap; }
+@media(max-width:600px) { #valueTable { margin:0 0 6px; font-size:10px; } #valueTable td { padding:2px 4px; } #valueTable th { padding:2px 3px 2px 0; } }
