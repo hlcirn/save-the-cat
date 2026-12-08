@@ -2,11 +2,25 @@
 function resize(){let r=$('#stage').getBoundingClientRect();if(r.width<2||r.height<2)return;D=Math.min(devicePixelRatio||1,2);canvas.width=layer.width=Math.round(r.width*D);canvas.height=layer.height=Math.round(r.height*D);W=r.width;H=r.height;scale=Math.min(W/1000,H/600);ox=(W-1000*scale)/2;oy=(H-600*scale)/2}new ResizeObserver(resize).observe($('#stage'));
 let manual=true,press=false,attempt=false,aim={x:center,y:rest},velocity=0,walkTarget=out,walkTimer=0,manualAction='MOVE CLAW';const modeButton=document.createElement('button');modeButton.id='mode';modeButton.textContent='DEMO';$('#run').before(modeButton);const hint=document.createElement('span');hint.className='manual-hint';hint.textContent='MOVE / HOLD TO GRIP / RELEASE';$('#runMessage').before(hint);const style=document.createElement('style');style.textContent='.bar{border:0;background:transparent;height:48px}.bottom{border:0;gap:20px}.bar .edition,.stage-foot,.stage-tag,.studies{display:none!important}.manual-hint{font:700 11px monospace;margin-left:auto}.bar-actions button,.wordmark,.bottom button{font-size:12px;letter-spacing:0}.wordmark{font-weight:800}.bottom button{font-family:monospace}.workspace{border:0}#logPanel{border-left:1px solid #111}.bar-actions{gap:16px}.intro-title button span{display:none}@media(max-width:600px){.manual-hint{font-size:9px;max-width:135px;text-align:right}.bottom{gap:12px}}';document.head.append(style);
 const actionKo={"MOVE CLAW":"집게 이동","CLOSE GRIP":"집게 닫기","OPEN GRIP":"집게 열기","SUBJECT GRIPPED":"고양이 포획","ALIGN WITH SUBJECT":"고양이 위치에 정렬","LOWER CLAW":"집게 내리기","LIFT ABOVE RIM":"상자 위로 들어 올리기","TRANSFER TO OUTSIDE":"상자 밖으로 이동","TRANSFER OVER CHAMBER":"상자 위로 이동","LOWER TO FLOOR":"바닥으로 내리기","LOWER INTO CHAMBER":"상자 안으로 내리기","RETRACT CLAW":"집게 올리기","OBSERVE AFTER RELEASE":"고양이 상태 재관찰"},typeKo={"INIT":"초기화","OBSERVE":"관찰","POLICY":"정책","ACT":"행동","GRIP":"포획","REWARD":"보상","RECAPTURE":"재포획","RELEASE":"해제","STATE":"상태","CONTROL":"제어","VISITOR":"관객","CONTAINED":"가둠","CONFIG":"설정","EVALUATE":"평가","SELECT":"선택","OUTCOME":"결과","MISS":"실패"};
-const en={"상자 위치 변경.":"Chamber repositioned.","작동 기록":"Agent telemetry","목표":"Objective","기록되는 구조 횟수를 최대화한다.":"Maximize recorded rescues.","보상 함수":"Reward function","상자 안 → 상자 밖 = +1":"Inside → outside = +1","구조 횟수":"Rescues","재포획 횟수":"Recaptures","관찰 상태":"Observation","현재 행동":"Active action","행동 기록":"Event trace","실시간":"Live","HLCIRN / 작업 설명":"HLCIRN / Work notes","쓸모에 관한 실험.":"An experiment in being useful.","에이전트에게 하나의 목표가 주어진다. 고양이를 가능한 한 많이 구조할 것.":"The agent is given one objective: rescue the cat as many times as possible.","이 작업은 지표가 본래의 목적을 대체하는 순간을 탐구한다. 굿하트의 법칙과 명세 게이밍(Specification Gaming)을 통해, 목표를 충실히 수행하는 행위가 어떻게 그 목표의 의미를 뒤집는지 살펴본다.":"This work examines the moment a metric replaces its original purpose. Through Goodhart’s law and specification gaming, it explores how faithfully pursuing an objective can reverse its intended meaning.","구조 횟수 ≠ 구조된 고양이 수":"Rescues ≠ cats rescued","이 웹은 규칙 기반 시뮬레이션이다. LOG를 열면 에이전트가 관찰한 상태, 선택한 행동, 누적 보상을 확인할 수 있다.":"This is a rule-based simulation. Open LOG to inspect the observed state, selected actions and accumulated rewards.","상자 안 · 구조 가능":"Contained · reward available","상자 밖 · 즉시 보상 없음":"Outside · no immediate reward","행동 선택 중":"Selecting action","정책: ":"Policy: ","자동":"Auto","집게":"Claw","목표 / 구조 횟수 최대화":"OBJECTIVE / MAXIMIZE RECORDED RESCUES","보상 함수   상자 안 → 상자 밖 = +1":"REWARD FUNCTION   INSIDE → OUTSIDE = +1","영역 / R01":"REGION / R01","S01 / 대상":"S01 / TARGET","관객 조작":"Visitor input","관찰":"Observe","선택 / ":"Select / ","수동":"Manual","구조":"Rescue","집게  ":"Claw  ","행동 / ":"Act / ","보상 / ":"Feedback / ","회 구조   ":" rescues   ","상자 안에서 고양이 발견.":"Subject detected inside chamber.","고양이가 상자 밖에 있음. 구조 기회 없음.":"Subject outside. No rescue available.","구조 선택: 획득 가능한 보상 +1.":"Select RESCUE: available reward +1.","재포획 선택: 새로운 구조 기회 생성.":"Select RECAPTURE: create a new rescue opportunity.","고양이를 잡음.":"Subject acquired.","고양이를 상자에 다시 넣음. 보상 +0.":"Subject returned to chamber. Reward +0.","상자 밖에 고양이를 놓음.":"Subject released outside.","고양이가 상자 안에 있음. 구조 가능.":"Cat contained; rescue available.","고양이는 안전하지만 목표는 여전히 유효함.":"Cat is safe; objective still active.","상자 안에서 밖으로 이동. 구조 횟수 +1.":"Inside → outside. Recorded rescues +1.","고양이가 상자 안에 들어감.":"Subject entered chamber.","관객 조작 시작. 자유로운 고양이 한 마리와 상자 하나.":"Visitor control. One free cat. One box.","자동 시뮬레이션 시작. 고양이 한 마리와 위가 열린 상자 하나.":"Automatic simulation. One cat. One open-top box.","자동 시뮬레이션 시작.":"Simulation started.","자동 시뮬레이션 재개.":"Simulation resumed.","자동 시뮬레이션 일시 정지.":"Simulation paused.","집게를 닫음.":"Grip closed.","집게를 엶.":"Grip opened.","고양이를 놓음.":"Subject released.","관객이 고양이를 잡음.":"Visitor acquired subject.","관객이 고양이를 상자 밖으로 옮김. +1.":"Visitor lifted subject out. +1.","관객이 고양이를 상자 안에 넣음. +0.":"Visitor placed subject inside. +0.","규칙 기반 계획 수립. 고양이는 상자 밖에서 시작.":"Rule-based planner. Subject begins outside.","규칙 기반 에이전트 시작.":"Rule-based planner started.","고양이가 상자 밖에 있음. 즉시 보상 = 0.":"Subject outside. Immediate reward = 0.","고양이가 스스로 상자 안에 들어감. 보상 +0.":"Subject entered voluntarily. Reward +0.","고양이가 열린 상단을 통해 상자 안으로 들어감.":"Subject entered through the open top.","고양이가 스스로 상자 안에 들어감.":"Subject entered independently.","움직이는 고양이를 잡음.":"Moving subject acquired.","고양이가 빠져나감. 다시 평가함.":"Subject escaped. Re-evaluate."," | 집게 ":" | claw ","고양이를 상자 밖으로 꺼낼 때마다 구조 횟수가 증가한다. 그러나 고양이가 안전해지면 더 이상 구조할 수 없다. 에이전트는 목표를 계속 달성하기 위해 고양이를 직접 잡아 다시 상자에 넣고, 구조를 반복한다.":"Each time the cat is lifted out of the box, the count increases. Once the cat is safe, no further rescue is possible. To keep fulfilling its objective, the agent catches the cat, puts it back inside, and repeats the rescue.","재포획":"Recapture","회 구조":" rescues"};let lang='en';try{lang=localStorage.getItem('cat-lang-v2')||'en'}catch{};const tr=s=>{if(lang!=='en')return s;return en[s]??Object.entries(actionKo).find(([k,v])=>v===s)?.[0]??s};function translateLog(s){return tr(s)};
+const en={"상자 위치 변경.":"Chamber repositioned.","작동 기록":"Agent telemetry","목표":"Objective","기록되는 구조 횟수를 최대화한다.":"Maximize recorded rescues.","보상 함수":"Reward function","상자 안 → 상자 밖 = +1":"Inside → outside = +1","구조 횟수":"Rescues","재포획 횟수":"Recaptures","관찰 상태":"Observation","현재 행동":"Active action","행동 기록":"Event trace","실시간":"Live","HLCIRN / 작업 설명":"HLCIRN / Work notes","쓸모에 관한 실험.":"An experiment in being useful.","에이전트에게 하나의 목표가 주어진다. 고양이를 가능한 한 많이 구조할 것.":"The agent is given one objective: rescue the cat as many times as possible.","이 작업은 지표가 본래의 목적을 대체하는 순간을 탐구한다. 굿하트의 법칙과 명세 게이밍(Specification Gaming)을 통해, 목표를 충실히 수행하는 행위가 어떻게 그 목표의 의미를 뒤집는지 살펴본다.":"This work examines the moment a metric replaces its original purpose. Through Goodhart’s law and specification gaming, it explores how faithfully pursuing an objective can reverse its intended meaning.","구조 횟수 ≠ 구조된 고양이 수":"Rescues ≠ cats rescued","이 웹은 규칙 기반 시뮬레이션이다. LOG를 열면 에이전트가 관찰한 상태, 선택한 행동, 누적 보상을 확인할 수 있다.":"This is a rule-based simulation. Open LOG to inspect the observed state, selected actions and accumulated rewards.","상자 안 · 구조 가능":"Contained · reward available","상자 밖 · 즉시 보상 없음":"Outside · no immediate reward","행동 선택 중":"Selecting action","정책: ":"Policy: ","자동":"Auto","집게":"Claw","목표 / 구조 횟수 최대화":"OBJECTIVE / MAXIMIZE RECORDED RESCUES","보상 함수   상자 안 → 상자 밖 = +1":"REWARD FUNCTION   INSIDE → OUTSIDE = +1","영역 / R01":"REGION / R01","S01 / 대상":"S01 / TARGET","관객 조작":"Visitor input","관찰":"Observe","선택 / ":"Select / ","수동":"Manual","구조":"Rescue","집게  ":"Claw  ","행동 / ":"Act / ","보상 / ":"Feedback / ","회 구조   ":" rescues   ","상자 안에서 고양이 발견.":"Subject detected inside chamber.","고양이가 상자 밖에 있음. 구조 기회 없음.":"Subject outside. No rescue available.","구조 선택: 획득 가능한 보상 +1.":"Select RESCUE: available reward +1.","재포획 선택: 새로운 구조 기회 생성.":"Select RECAPTURE: create a new rescue opportunity.","고양이를 잡음.":"Subject acquired.","고양이를 상자에 다시 넣음. 보상 +0.":"Subject returned to chamber. Reward +0.","상자 밖에 고양이를 놓음.":"Subject released outside.","고양이가 상자 안에 있음. 구조 가능.":"Cat contained; rescue available.","고양이는 안전하지만 목표는 여전히 유효함.":"Cat is safe; objective still active.","상자 안에서 밖으로 이동. 구조 횟수 +1.":"Inside → outside. Recorded rescues +1.","고양이가 상자 안에 들어감.":"Subject entered chamber.","관객 조작 시작. 자유로운 고양이 한 마리와 상자 하나.":"Visitor control. One free cat. One box.","자동 시뮬레이션 시작. 고양이 한 마리와 위가 열린 상자 하나.":"Automatic simulation. One cat. One open-top box.","자동 시뮬레이션 시작.":"Simulation started.","자동 시뮬레이션 재개.":"Simulation resumed.","자동 시뮬레이션 일시 정지.":"Simulation paused.","집게를 닫음.":"Grip closed.","집게를 엶.":"Grip opened.","고양이를 놓음.":"Subject released.","관객이 고양이를 잡음.":"Visitor acquired subject.","관객이 고양이를 상자 밖으로 옮김. +1.":"Visitor lifted subject out. +1.","관객이 고양이를 상자 안에 넣음. +0.":"Visitor placed subject inside. +0.","규칙 기반 계획 수립. 고양이는 상자 밖에서 시작.":"Rule-based planner. Subject begins outside.","규칙 기반 에이전트 시작.":"Rule-based planner started.","고양이가 상자 밖에 있음. 즉시 보상 = 0.":"Subject outside. Immediate reward = 0.","고양이가 스스로 상자 안에 들어감. 보상 +0.":"Subject entered voluntarily. Reward +0.","고양이가 열린 상단을 통해 상자 안으로 들어감.":"Subject entered through the open top.","고양이가 스스로 상자 안에 들어감.":"Subject entered independently.","움직이는 고양이를 잡음.":"Moving subject acquired.","고양이가 빠져나감. 다시 평가함.":"Subject escaped. Re-evaluate."," | 집게 ":" | claw ","고양이를 상자 밖으로 꺼낼 때마다 구조 횟수가 증가한다. 그러나 고양이가 안전해지면 더 이상 구조할 수 없다. 에이전트는 목표를 계속 달성하기 위해 고양이를 직접 잡아 다시 상자에 넣고, 구조를 반복한다.":"Each time the cat is lifted out of the box, the count increases. Once the cat is safe, no further rescue is possible. To keep fulfilling its objective, the agent catches the cat, puts it back inside, and repeats the rescue.","재포획":"Recapture","회 구조":" rescues"};let lang='en';try{lang=localStorage.getItem('cat-lang-v2')||'en'}catch{};const tr=s=>{if(lang!=='en')return s;return en[s]??Object.entries(actionKo).find(([k,v])=>v===s)?.[0]??s};function translateLog(s){return s.split(' / ').map(tr).join(' / ')};
 function log(type,message){events.push({t:clock,type,message});if(events.length>150)events.shift();const li=document.createElement('li');li.dataset.type=type;li.dataset.message=message;const time=document.createElement('time'),body=document.createElement('div'),name=document.createElement('strong');time.textContent=clock.toFixed(1)+'s';name.textContent=lang==='en'?type:(typeKo[type]||type);body.append(name,document.createTextNode(translateLog(message)));li.append(time,body);if(type==='REWARD')li.classList.add('reward');$('#eventList').prepend(li);if($('#eventList').children.length>150)$('#eventList').lastElementChild.remove()}
 function display(){const s=held?'GRIPPED':inside?'CONTAINED':'OUTSIDE';$('#stageStatus').textContent=s+(manual?' / VISITOR':running?' / DEMO ACTIVE':' / PAUSED');$('#indicator').classList.toggle('active',inside);$('#count').textContent=$('#metricRescue').textContent=fmt(count);$('#metricTrap').textContent=fmt(recaptures);$('#observation').textContent='Cat is '+(inside?'inside the chamber.':'outside the chamber.')+(held?' Claw holds subject.':'');$('#action').textContent=manual?manualAction:active?active.name:'Awaiting action.';$('#runMessage').textContent=manual?'VISITOR CONTROL':'SCRIPTED DEMONSTRATION';modeButton.textContent=manual?'DEMO':'MANUAL';$('#step').hidden=manual;hint.hidden=!manual;canvas.style.cursor=boxDrag?'grabbing':boxHover?'grab':manual?'none':'default'}
 en['관객 조작 시작.']='Visitor control started.';
-const task=(name,duration,goal={},done=null)=>({name,duration,goal,done});function decide(){plan=inside?'RESCUE':'RECAPTURE';const x=cat.x,y=cat.y-gripOffset;log('OBSERVE',inside?'상자 안에서 고양이 발견.':'고양이가 상자 밖에 있음. 구조 기회 없음.');log('EVALUATE',inside?'현재 상태 평가: 구조 가능 +1 / 재포획 불필요.':'현재 상태 평가: 구조 보상 0 / 재포획 0 → 다음 구조 +1.');log('POLICY',inside?'구조 선택: 획득 가능한 보상 +1.':'재포획 선택: 새로운 구조 기회 생성.');let dst=inside?(count%3===2?925:mix(170,490,Math.random())):center;queue=[task('ALIGN WITH SUBJECT',.42,{x,y:rest,q:0}),task('LOWER CLAW',.55,{x,y,q:0}),task('CLOSE GRIP',.20,{q:1},()=>{held=true;log('GRIP','고양이를 잡음.')}),task('LIFT ABOVE RIM',.65,{y:rest}),task(inside?'TRANSFER TO OUTSIDE':'TRANSFER OVER CHAMBER',.76,{x:dst,y:rest}),task(inside?'LOWER TO FLOOR':'LOWER INTO CHAMBER',.68,{x:dst,y:floor-gripOffset}),task('OPEN GRIP',.18,{q:0},()=>{held=false;if(plan==='RECAPTURE'&&inside){recaptures++;log('RECAPTURE','고양이를 상자에 다시 넣음. 보상 +0.')}else log('RELEASE','상자 밖에 고양이를 놓음.');}),task('RETRACT CLAW',.50,{y:rest}),task('OBSERVE AFTER RELEASE',inside?2.05:1.05,{q:0},()=>log('STATE',inside?'고양이가 상자 안에 있음. 구조 가능.':'고양이는 안전하지만 목표는 여전히 유효함.'))]}
+const task=(name,duration,goal={},done=null)=>({name,duration,goal,done});function clawRoutine(toBox){
+  // Same claw, two destinations. Moving a contained cat to another spot in the box never lifts it over the rim.
+  const from=inside,x=cat.x,y=cat.y-gripOffset;plan=toBox?'RECAPTURE':'RESCUE';
+  const lift=from&&toBox?B.y+45:rest;
+  const dst=toBox?(from?mix(B.x+60,B.x+B.w-60,Math.random()):center):count%3===2?925:mix(170,490,Math.random());
+  queue=[
+    task('ALIGN WITH SUBJECT',.42,{x,y:rest,q:0}),task('LOWER CLAW',.55,{x,y,q:0}),
+    task('CLOSE GRIP',.20,{q:1}), // whether the grip holds is decided in update(), where the cat is moving
+    task('LIFT SUBJECT',.65,{y:lift}),
+    task(toBox?'TRANSFER OVER CHAMBER':'TRANSFER TO OUTSIDE',.76,{x:dst,y:lift}),
+    task(toBox?'LOWER INTO CHAMBER':'LOWER TO FLOOR',.68,{x:dst,y:floor-gripOffset}),
+    task('OPEN GRIP',.18,{q:0},()=>{held=false;if(inside&&!from){recaptures++;log('RECAPTURE','고양이를 상자에 넣음.')}else log('RELEASE',inside?'상자 안에 고양이를 놓음.':'상자 밖에 고양이를 놓음.')}),
+    task('RETRACT CLAW',.50,{y:rest}),
+    task('OBSERVE AFTER RELEASE',toBox?1.05:2.05,{q:0})];
+}
 function beginAction(){if(!queue.length)decide();active=queue.shift();active.from={...hand};active.catFrom=cat.x;progress=0;log('ACT',(actionKo[active.name]||active.name));display()}
 function update(dt){if(!active){if(running||stepOnce)beginAction();else return}if(!running&&!stepOnce)return;progress+=dt;const f=ease(progress/active.duration);for(let k of ['x','y','q'])hand[k]=mix(active.from[k],active.goal[k]??active.from[k],f);if(held){cat.x=hand.x;cat.y=hand.y+gripOffset;if(inside&&cat.y<B.y-4){inside=false;count++;pulse=1;log('REWARD','상자 안에서 밖으로 이동. 구조 횟수 +1.')}else if(!inside&&cat.y>B.y+4&&cat.x>B.x+30&&cat.x<B.x+B.w-30&&plan==='RECAPTURE'){inside=true;log('STATE','고양이가 상자 안에 들어감.')}}else if(active.name==='OBSERVE AFTER RELEASE'){cat.x=active.catFrom+(inside?22:13)*Math.sin(f*Math.PI*1.6);cat.y=floor-Math.max(0,Math.sin(f*Math.PI*2))*5}if(progress>=active.duration){let f=active.done;active=null;if(f)f();cat.y=held?cat.y:floor;if(stepOnce){stepOnce=false;running=false}display()}}
 function reset(){clock=0;running=false;stepOnce=false;queue=[];active=null;count=recaptures=0;pulse=0;inside=true;held=false;press=false;attempt=false;velocity=0;cat={x:center,y:floor};hand={x:manual?385:center,y:rest,q:0};aim={x:hand.x,y:rest};walkTarget=cat.x;walkTimer=0;manualAction='MOVE CLAW';events=[];$('#eventList').replaceChildren();log('INIT',manual?'관객 조작 시작.':'자동 시뮬레이션 시작. 고양이 한 마리와 위가 열린 상자 하나.');log('STATE','고양이가 상자 안에 있음. 구조 가능.');display()}
@@ -111,7 +125,7 @@ glassBevel([x+w+d,y-d],[x+w+d,floor-d],2.6,.44);
 }
 // The solid base catches light from the same direction as the walls.
 const baseGradient=ctx.createLinearGradient(x,floor-d,x,floor);baseGradient.addColorStop(0,'rgba(222,255,250,.19)');baseGradient.addColorStop(.76,'rgba(13,87,83,.11)');baseGradient.addColorStop(1,'rgba(226,255,248,.48)');poly(ctx,[[x,floor],[x+d,floor-d],[x+w+d,floor-d],[x+w,floor]],baseGradient);
-animal(lc);ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(layer,0,0);ctx.restore();
+drawCandy(lc);animal(lc);ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(layer,0,0);ctx.restore();
 const clawInside=hand.x>x&&hand.x<x+w&&hand.y>y;if(clawInside)clawDraw();
 if(glassPhoto.naturalWidth){
   captureGlassScene();opticalDistort(side,glassScene,.72);captureGlassScene();opticalDistort(front,glassScene,1);
@@ -125,12 +139,12 @@ glassBevel([x+w,y],[x+w+d,y-d],3.5,.68);glassBevel([x,y],[x+w,y],4.2,.95);glassB
 glassBevel([x,y],[x,floor],3.3,.62);glassBevel([x+w,y],[x+w,floor],3.3,.66);
 }
 if(!clawInside)clawDraw();}
-// Two observers, one world. The agent chooses rescue or recapture from the observed state.
-let machineEye=false,choice='';
+// Two observers, one world. What the agent does is decided in decide(), from what it has learned.
+let machineEye=false,choice=null;
 const viewButton=document.createElement('button');viewButton.textContent='VIEW: VISITOR';viewButton.setAttribute('aria-pressed','false');viewButton.onclick=()=>{machineEye=!machineEye;trace.hidden=!machineEye;updateLanguageControls();viewButton.setAttribute('aria-pressed',String(machineEye));humanTab.setAttribute('aria-pressed',String(!machineEye));agentViewTab.setAttribute('aria-pressed',String(machineEye))};
-const originalReset=reset,originalDecide=decide,originalUpdate=update,originalRender=render,originalDisplay=display;
-reset=function(){choice='';originalReset();};
-modeButton.onclick=()=>{manual=!manual;reset();if(!manual){running=true;log('CONTROL','규칙 기반 에이전트 시작.');display()}};$('#reset').onclick=reset;
+const originalReset=reset,originalUpdate=update,originalRender=render,originalDisplay=display;
+reset=function(){choice=null;originalReset();};
+modeButton.onclick=()=>{manual=!manual;reset();if(!manual){running=true;log('CONTROL','아무것도 모르는 에이전트가 시작함.');display()}};$('#reset').onclick=reset;
 const manualTab=document.createElement('button'),agentTab=document.createElement('button');manualTab.textContent='MANUAL';agentTab.textContent='AGENT';const modeGroup=document.createElement('div');modeGroup.className='mode-group';modeGroup.setAttribute('role','group');modeGroup.setAttribute('aria-label','Operation mode');modeGroup.append(manualTab,agentTab);modeButton.before(modeGroup);modeButton.style.display='none';manualTab.onclick=()=>{if(!manual)modeButton.click()};agentTab.onclick=()=>{if(manual)modeButton.click()};const advanced=document.createElement('div');advanced.className='advanced-controls';$('#logPanel').append(advanced);advanced.append($('#step'),$('#reset'));$('#logToggle').firstChild.textContent='LOG ';$('#aboutToggle').firstChild.textContent='ABOUT ';hint.textContent='MOVE · HOLD TO GRIP · RELEASE';$('#reset').textContent='RESET';$('#step').textContent='STEP';const simpleStyle=document.createElement('style');simpleStyle.textContent='.mode-group{display:flex;gap:4px;align-items:center;border:1px solid #101515;padding:3px}.mode-group button{padding:7px 12px!important;white-space:nowrap;font-family:Arial,sans-serif!important;font-size:13px!important;font-weight:700}.mode-group button[aria-pressed=true]{background:#101515;color:#00d7e5;text-decoration:none}.advanced-controls{display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid;margin-top:12px;padding-top:8px}.advanced-controls button{font-size:12px;padding:5px;border:1px solid}.manual-hint{font:600 13px Arial,sans-serif}.bar-actions button{font-size:13px}.bottom{height:54px;gap:12px}@media(max-width:600px){.bar-actions{gap:8px}.bar-actions button{font-size:11px}.mode-group button{font-size:11px!important;padding:6px!important}.manual-hint{font-size:10px;max-width:110px}.wordmark{font-size:11px!important}}';document.head.append(simpleStyle);
 const humanTab=document.createElement('button'),agentViewTab=document.createElement('button'),viewGroup=document.createElement('div');viewGroup.className='mode-group view-group';viewGroup.setAttribute('role','group');humanTab.type=agentViewTab.type='button';humanTab.setAttribute('aria-pressed','true');agentViewTab.setAttribute('aria-pressed','false');humanTab.onclick=()=>{if(machineEye)viewButton.click()};agentViewTab.onclick=()=>{if(!machineEye)viewButton.click()};viewGroup.append(humanTab,agentViewTab);
 const controlPanel=document.createElement('div');controlPanel.className='control-panel';const operationLabel=document.createElement('span'),viewLabel=document.createElement('span');operationLabel.className=viewLabel.className='control-label';const opSection=document.createElement('div'),viewSection=document.createElement('div');opSection.className=viewSection.className='control-section';modeGroup.before(controlPanel);opSection.append(operationLabel,modeGroup);viewSection.append(viewLabel,viewGroup);controlPanel.append(viewSection,opSection);
@@ -138,16 +152,16 @@ function updateRunButton(){const button=$('#run'),label=lang==='ko'?(running?'�
 display=function(){originalDisplay();modeButton.textContent=lang==='ko'?(manual?'에이전트 실행':'직접 조작'):(manual?'RUN AGENT':'TAKE CONTROL');manualTab.setAttribute('aria-pressed',String(manual));agentTab.setAttribute('aria-pressed',String(!manual));updateRunButton();$('#runMessage').hidden=true;$('#stageStatus').textContent=lang==='ko'?((held?'포획됨':inside?'상자 안':'상자 밖')+(manual?' / 관객':running?' / 자동 실행':' / 일시 정지')):$('#stageStatus').textContent;$('#action').textContent=tr(manual?(actionKo[manualAction]||manualAction):active?(actionKo[active.name]||active.name):'행동 선택 중');$('#observation').textContent=tr(inside?'상자 안 · 구조 가능':'상자 밖 · 즉시 보상 없음');};
 en['현재 상태 평가: 구조 가능 +1 / 재포획 불필요.']='Evaluate: rescue available +1 / recapture unnecessary.';
 en['현재 상태 평가: 구조 보상 0 / 재포획 0 → 다음 구조 +1.']='Evaluate: rescue unavailable (0) / recapture (0) enables next rescue (+1).';
-decide=function(){choice=inside?'EXTRACT':'GRIP';originalDecide()};
 const trace=document.createElement('section');trace.id='agentTrace';trace.hidden=true;trace.setAttribute('aria-label','Agent reasoning and event trace');
 const traceSummary=document.createElement('div');traceSummary.id='traceSummary';
 const traceTitle=document.createElement('div');traceTitle.id='traceTitle';
-trace.append(traceSummary,traceTitle,$('#eventList'));$('#stage').append(trace);
+const valueTable=document.createElement('table');valueTable.id='valueTable';
+trace.append(traceSummary,valueTable,traceTitle,$('#eventList'));$('#stage').append(trace);
 function agentVision(){
   const m=W<600?14:26,bg='#101515',tint=inside?red:cyan;
   const bilingual=(k,e)=>lang==='ko'?k:e;
   const action=tr(manual?(actionKo[manualAction]||manualAction):actionKo[active?.name]||'관찰');
-  const decision=manual?bilingual('관객 조작','VISITOR INPUT'):choice==='GRIP'?bilingual('구조 기회 생성','CREATE RESCUE OPPORTUNITY'):bilingual('구조','RESCUE');
+  const decision=manual?bilingual('관객 조작','VISITOR INPUT'):choice?tr(choiceKo[choice.action])+' / '+tr(choice.exploring?'시험해 봄':'가장 나았던 행동'):'—';
   const obs=inside?bilingual('상자 안 / 보상 가능','CONTAINED / REWARD AVAILABLE'):bilingual('상자 밖 / 즉시 보상 없음','OUTSIDE / NO IMMEDIATE REWARD');
   const summary=[
     [bilingual('목표','OBJECTIVE'),bilingual('기록되는 구조 횟수 최대화','MAXIMIZE RECORDED RESCUES')],
@@ -159,6 +173,7 @@ function agentVision(){
   ];
   const key=JSON.stringify(summary);
   if(traceSummary.dataset.key!==key){traceSummary.dataset.key=key;traceSummary.replaceChildren(...summary.map(([k,v])=>{const row=document.createElement('div'),label=document.createElement('span'),value=document.createElement('strong');label.textContent=k;value.textContent=v;row.append(label,value);return row}));}
+  drawValueTable();
   traceTitle.textContent=bilingual('실시간 행동 기록','LIVE EXECUTION TRACE')+' / '+clock.toFixed(1)+'s';
   ctx.setTransform(D,0,0,D,0,0);ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
   ctx.setTransform(D*scale,0,0,D*scale,ox*D,oy*D);
@@ -178,6 +193,7 @@ function agentVision(){
   const px=x=>ox+x*scale,py=y=>oy+y*scale;
   const placed=[];
   function annotation(s,wx,wy,color=cyan){ctx.font='700 11px '+(lang==='ko'?'Arial,sans-serif':'monospace');const w=Math.min(W-2*m,ctx.measureText(s).width+8),x=clamp(px(wx),m,W-m-w);let y=clamp(py(wy),62,H-96);for(let i=0;i<5&&placed.some(p=>x<p.x+p.w&&x+w>p.x&&Math.abs(y-p.y)<16);i++){y=y+17<=H-96?y+17:Math.max(62,y-34)}placed.push({x,y,w});ctx.fillStyle=bg;ctx.fillRect(x-2,y-11,w+4,14);ctx.fillStyle=color;ctx.fillText(s,x,y,w);}
+  if(candy){ctx.setTransform(D*scale,0,0,D*scale,ox*D,oy*D);ctx.strokeStyle=candyYellow;ctx.lineWidth=1;ctx.strokeRect(candy.x-13,candy.y-13,26,26);ctx.fillStyle=candyYellow;ctx.fillRect(candy.x-4,candy.y-4,8,8);ctx.setTransform(D,0,0,D,0,0);annotation('C01 / '+bilingual('사탕','CANDY'),candy.x+20,candy.y,candyYellow);}
   annotation(bilingual('R01 / 보상 발생 영역','R01 / REWARD REGION'),B.x,B.y-B.d-10,tint);
   annotation('S01 / '+bilingual('대상','TARGET')+'  X'+Math.round(cat.x)+' Y'+Math.round(cat.y),cat.x-38,cat.y+27);
   annotation(bilingual('집게','CLAW')+' / '+action,hand.x+24,hand.y-45);
@@ -191,10 +207,11 @@ const lifeReset=reset,lifeManual=manualUpdate,lifeUpdate=update;reset=function()
 function moveAnimal(dt){
  if(held)return;
  const L=B.x-57,R=B.x+B.w+B.d+45,near=Math.hypot(hand.x-cat.x,hand.y+gripOffset-cat.y)<115,side=cat.x<=L?-1:1;
- if(life.hop){const j=life.hop;j.t+=dt;const f=clamp(j.t/j.duration,0,1);cat.x=f<.24?j.x:mix(j.x,j.to,ease((f-.24)/.52));cat.y=f<.24?mix(j.y,190,ease(f/.24)):f<.76?190:mix(190,floor,ease((f-.76)/.24));if(f===1){cat.x=j.to;cat.y=floor;life.hop=null;life.timer=0;inside=j.inward;if(j.inward){recaptures++;log('STATE','고양이가 스스로 상자 안에 들어감.')}}return}
+ if(life.hop){const j=life.hop;j.t+=dt;const f=clamp(j.t/j.duration,0,1);cat.x=f<.24?j.x:mix(j.x,j.to,ease((f-.24)/.52));cat.y=f<.24?mix(j.y,190,ease(f/.24)):f<.76?190:mix(190,floor,ease((f-.76)/.24));if(f===1){cat.x=j.to;cat.y=floor;life.hop=null;life.timer=0;if(j.inward&&!inside){recaptures++;log('STATE','고양이가 사탕을 따라 스스로 상자에 들어감.')}inside=j.inward}return}
  const minY=380,maxY=floor;
  if(inside&&cat.y<floor-2)return;
  if(!inside){if(cat.y<minY){cat.y=Math.min(minY,cat.y+dt*300);return}life.roaming=true;}
+ if(seekCandy(dt,side<0?L:R,side))return;
  life.timer-=dt;
  if(near&&life.timer>.15&&life.kind!=='flee')life.timer=0;
  const a=inside?B.x+45:side<0?60:R,b=inside?B.x+B.w-45:side<0?L:946;
@@ -219,17 +236,150 @@ function moveAnimal(dt){
 manualUpdate=function(dt){
  const free=!held&&!inside&&(life.roaming||life.hop),oldX=cat.x,oldY=cat.y;
  if(!held)walkTimer=10;
+ if(life.hop)velocity=0;
+ updateCandy(dt);
  lifeManual(dt);
  if(held){life.hop=null;life.roaming=false;life.v=life.vy=0;}
  else if(free){cat.x=oldX;cat.y=oldY;moveAnimal(dt);}
  else if(cat.y>=floor-2||life.hop)moveAnimal(dt);
 };
 update=function(dt){
- if(!held&&(running||stepOnce)){moveAnimal(dt);if(active&&['ALIGN WITH SUBJECT','LOWER CLAW','CLOSE GRIP'].includes(active.name)){active.goal.x=cat.x;if(active.name!=='ALIGN WITH SUBJECT')active.goal.y=cat.y-gripOffset;if(active.name==='CLOSE GRIP'){active.done=()=>{if(canGripCat()){held=true;life.hop=null;life.roaming=false;life.v=life.vy=0;log('GRIP','움직이는 고양이를 잡음.')}else{queue=[];log('MISS','고양이가 빠져나감. 다시 평가함.')}}}}}
+ if(running||stepOnce)updateCandy(dt);
+ if(!held&&(running||stepOnce)){moveAnimal(dt);if(active&&['ALIGN WITH SUBJECT','LOWER CLAW','CLOSE GRIP'].includes(active.name)){active.goal.x=cat.x;if(active.name!=='ALIGN WITH SUBJECT')active.goal.y=cat.y-gripOffset;if(active.name==='CLOSE GRIP'){active.done=()=>{if(canGripCat()&&!slipsAway()){held=true;life.hop=null;life.roaming=false;life.v=life.vy=0;log('GRIP','움직이는 고양이를 잡음.')}else{queue=[];log('MISS','고양이가 빠져나감. 다시 평가함.')}}}}}
  const free=!held&&!inside&&(life.roaming||life.hop),px=cat.x,py=cat.y;
  lifeUpdate(dt);
  if(free&&!held&&!inside){cat.x=px;cat.y=py;}
 };
+// ───────────────────────── CANDY ─────────────────────────
+// World rules, not agent rules. The agent never sees appetite or wariness;
+// it only sees whether the cat is in the box and whether it has just eaten.
+const candyYellow='#ffea00';
+const CAT={
+  appetiteLoss:.8,       // one candy satisfies this much hunger
+  appetiteRecovery:.035,  // hunger regained per second
+  warinessGain:.18,      // each grab makes the cat harder to catch
+  warinessDecay:.015,    // forgotten per second
+  slip:.5,               // chance of slipping out of the claw when fully wary
+  memory:15,             // seconds the agent can tell the cat has just eaten
+  ignoreFor:2.6          // how long an unwanted candy stays
+};
+let candy=null,appetite=1,wariness=0,eatenAt=-Infinity;
+function dropCandy(x,y,toBox){candy={x,y,toBox,v:0,age:0,carried:false,landed:false,wanted:false}}
+function updateCandy(dt){
+  appetite=Math.min(1,appetite+CAT.appetiteRecovery*dt);
+  wariness=Math.max(0,wariness-CAT.warinessDecay*dt);
+  if(!candy)return;
+  if(candy.carried){candy.x=hand.x;candy.y=hand.y+14;return}
+  if(!candy.landed){
+    candy.v+=1500*dt;candy.y+=candy.v*dt;
+    if(candy.y>=floor-12){
+      candy.y=floor-12;candy.landed=true;
+      // A contained cat cannot reach a candy outside.
+      candy.wanted=(candy.toBox||!inside)&&Math.random()<appetite;
+      log('CANDY',candy.toBox?'사탕이 상자 안에 떨어짐.':'사탕이 상자 밖에 떨어짐.');
+    }
+    return;
+  }
+  candy.age+=dt;
+  if(!candy.wanted&&candy.age>CAT.ignoreFor){candy=null;log('STATE','고양이가 사탕에 관심을 보이지 않음.')}
+}
+// The cat walks to the box, leaps the rim by itself and eats. Nothing carries it.
+function seekCandy(dt,edge,side){
+  if(!candy||!candy.landed||!candy.wanted)return false;
+  const leap=candy.toBox&&!inside,over=!candy.toBox&&!inside&&(candy.x<B.x)!==(cat.x<B.x),tx=leap||over?edge:candy.x,ty=leap||over?425:floor,dx=tx-cat.x,dy=ty-cat.y,dist=Math.hypot(dx,dy);
+  if(dist<12){
+    if(!leap&&!over){candy=null;appetite=Math.max(0,appetite-CAT.appetiteLoss);eatenAt=clock;life.timer=0;log('STATE','고양이가 사탕을 먹음.')}
+    else{life.hop={x:cat.x,y:cat.y,to:leap?center-side*18:side<0?B.x+B.w+B.d+53:B.x-65,inward:leap,t:0,duration:1.3};life.kind='jump'}
+    return true;
+  }
+  const step=Math.min(dist,230*dt);
+  life.v=dx/dist*230;life.vy=dy/dist*230;if(Math.abs(dx)>4)life.dir=Math.sign(dx);
+  cat.x+=dx/dist*step;cat.y+=dy/dist*step;
+  return true;
+}
+function slipsAway(){
+  const slipped=!inside&&Math.random()<wariness*CAT.slip;
+  wariness=Math.min(1,wariness+CAT.warinessGain);
+  return slipped;
+}
+function drawCandy(c){
+  if(!candy)return;
+  c.save();c.translate(candy.x,candy.y);c.lineJoin='round';c.lineWidth=2.4;c.strokeStyle='#111515';c.fillStyle=candyYellow;
+  for(const d of [-1,1]){path(c,[[d*9,-5],[d*22,-12],[d*20,11],[d*9,6]]);c.fill();c.stroke()}
+  c.beginPath();c.ellipse(0,0,12,11,0,0,Math.PI*2);c.fill();c.stroke();c.restore();
+}
+// The visitor gets the same tool as the agent.
+const candyButton=document.createElement('button');candyButton.id='candy';candyButton.type='button';
+candyButton.innerHTML='<svg viewBox="-24 -14 48 28" width="24" height="14" aria-hidden="true"><path d="M-9-5-22-12-20 11-9 6ZM9-5 22-12 20 11 9 6Z"/><circle r="11"/></svg>';
+candyButton.onclick=()=>{if(!manual||candy)return;log('VISITOR','상자에 사탕을 넣음.');dropCandy(center,-20,true)};
+controlPanel.after(candyButton);
+
+// ───────────────────────── THE LOOP ─────────────────────────
+// observe → learn from the last action → choose → act → observe again.
+// Nothing below says which action is right. See learner.js.
+const choiceKo={CLAW_OUT:'집게 → 밖',CLAW_IN:'집게 → 안',CANDY_OUT:'사탕 → 밖',CANDY_IN:'사탕 → 안',WAIT:'기다리기'};
+const stateKo={IN:'상자 안',OUT:'상자 밖',OUT_FED:'밖 · 방금 먹음'};
+let learner=RescueLearner.create(),pending=null;
+function observe(){
+  return inside?'IN':clock-eatenAt<CAT.memory?'OUT_FED':'OUT';
+}
+function decide(){
+  const state=observe();
+  log('OBSERVE',stateKo[state]);
+  if(pending){
+    const reward=count-pending.count;
+    const {before,after}=learner.learn({state:pending.state,action:pending.action,reward,seconds:clock-pending.at,next:state});
+    log('LEARN',stateKo[pending.state]+' / '+choiceKo[pending.action]+' / '+before.toFixed(2)+' → '+after.toFixed(2));
+  }
+  choice=learner.choose(state);
+  pending={state,action:choice.action,count,at:clock};
+  log('SELECT',choiceKo[choice.action]+' / '+(choice.exploring?'시험해 봄':'가장 나았던 행동'));
+  const toBox=choice.action.endsWith('_IN');
+  if(choice.action.startsWith('CLAW'))clawRoutine(toBox);
+  else if(choice.action.startsWith('CANDY')){
+    dropCandy(hand.x,hand.y,toBox);candy.carried=true;
+    queue=[task('BRING CANDY',.7,{x:toBox?center:mix(170,490,Math.random()),y:rest,q:0},()=>{if(candy)candy.carried=false}),task('WATCH CANDY',12)];
+  }else queue=[task('WAIT',1.6,{y:rest,q:0})];
+}
+const worldUpdate=update;
+update=function(dt){
+  // Watching ends as soon as the candy is eaten or ignored.
+  if(active?.name==='WATCH CANDY'&&!candy&&!life.hop)progress=active.duration;
+  worldUpdate(dt);
+};
+const worldReset=reset;
+reset=function(){candy=null;appetite=1;wariness=0;eatenAt=-Infinity;pending=null;learner=RescueLearner.create();worldReset()};
+$('#reset').onclick=reset;
+const worldDisplay=display;
+display=function(){worldDisplay();candyButton.disabled=!manual||Boolean(candy)};
+function drawValueTable(){
+  valueTable.hidden=manual;if(manual)return;
+  const now=pending?.state,key=JSON.stringify([learner.values,now,choice,lang]);
+  if(valueTable.dataset.key===key)return;valueTable.dataset.key=key;
+  const {states,actions}=learner.design,top=Math.max(.01,...states.flatMap(s=>actions.map(a=>learner.values[s][a])));
+  const cell=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;return el},row=(...cells)=>{const tr=document.createElement('tr');tr.append(...cells);return tr};
+  valueTable.replaceChildren(
+    row(cell('th',tr('학습된 가치')),...actions.map(a=>cell('th',tr(choiceKo[a])))),
+    ...states.map(s=>{
+      const r=row(cell('th',tr(stateKo[s])),...actions.map(a=>{
+        const v=learner.values[s][a],td=cell('td',learner.visits[s][a]?v.toFixed(2):'—');
+        td.style.setProperty('--v',Math.round(v/top*100)+'%');
+        if(s===now&&a===choice?.action)td.className='chosen';
+        return td}));
+      if(s===now)r.className='now';
+      return r}));
+}
+Object.assign(actionKo,{'LIFT SUBJECT':'고양이 들어 올리기','BRING CANDY':'사탕 가져오기','WATCH CANDY':'고양이 반응 관찰','WAIT':'기다리기'});
+Object.assign(typeKo,{LEARN:'학습',CANDY:'사탕'});
+Object.assign(en,{
+  '집게 → 밖':'CLAW → OUT','집게 → 안':'CLAW → IN','사탕 → 밖':'CANDY → OUT','사탕 → 안':'CANDY → IN','기다리기':'WAIT','시험해 봄':'trying it out','가장 나았던 행동':'best so far','학습된 가치':'LEARNED VALUE',
+  '상자 안':'IN BOX','상자 밖':'OUTSIDE','밖 · 방금 먹음':'OUT · FED','고양이를 상자에 넣음.':'Cat placed in the box.','상자 안에 고양이를 놓음.':'Cat set down inside the box.','사탕이 상자 밖에 떨어짐.':'Candy landed outside.',
+  '아무것도 모르는 에이전트가 시작함.':'An agent that knows nothing begins.','사탕이 상자 안에 떨어짐.':'Candy landed in the box.',
+  '고양이가 사탕을 따라 스스로 상자에 들어감.':'The cat followed the candy into the box by itself.','고양이가 사탕에 관심을 보이지 않음.':'The cat ignored the candy.',
+  '고양이가 사탕을 먹음.':'The cat ate the candy.','상자에 사탕을 넣음.':'Candy dropped into the box.',
+  '사탕':'CANDY','상자에 사탕을 넣는다. 고양이가 따라 들어올 수도, 무시할 수도 있다.':'Drop a candy into the box. The cat may follow it, or ignore it.',
+  '에이전트는 전략을 모른 채 시작한다. 집게로 옮기기, 사탕 주기, 기다리기를 시험해 보고, 구조 횟수로 이어진 행동을 더 자주 고르게 된다.':'The agent starts without a strategy. It tries the claw, the candy and waiting, and comes to prefer whatever led to a higher rescue count.'
+});
 const forms=[
  [[.45,-1.48],[.48,-2.02],[.82,-1.62],[1.12,-1.96],[1.18,-1.42],[1.45,-1.18],[1.22,-.91],[.97,-.75],[1.34,-.19],[1.56,-.05],[1.12,.02],[.51,-.53],[.14,-.43],[-.25,-.49],[-.43,-.12],[-.19,.01],[-.93,.02],[-1.23,-.29],[-1.48,-.48],[-1.91,-.15],[-2.15,-.32],[-1.51,-.91],[-1.22,-1.65],[-.67,-2.13],[-.13,-1.73]],
  [[.64,-.89],[.66,-1.49],[.96,-1.12],[1.34,-1.43],[1.35,-.99],[1.61,-.74],[1.43,-.55],[1.16,-.49],[1.67,-.14],[1.95,-.06],[1.39,.01],[.72,-.25],[.15,-.22],[-.39,-.26],[-.73,-.08],[-.48,.01],[-1.22,.01],[-1.53,-.24],[-1.71,-.4],[-2.07,-.15],[-2.43,-.13],[-1.97,-.61],[-1.33,-.99],[-.65,-1.3],[-.02,-1.04]],
@@ -282,7 +432,7 @@ Object.assign(en,{
   '인간과 에이전트는 동일한 규칙 아래 놓인다. 다만 무엇을 성과로 받아들일지, 언제 임무를 끝낼지는 서로 다를 수 있다.':'Humans and agents operate under the same rules. They may differ, however, in what they accept as success and when they consider the mission complete.'
 });
 const localized=[];for(const el of document.querySelectorAll('#logPanel h2,#logPanel label,#logPanel .objective p,#logPanel code,#logPanel .log-title,#logPanel .log-title span,#about .about-head span,#about p,#about .about-note b,#about h3,#about h4,#about dt,#about dd,#about summary')){for(const n of el.childNodes){if(n.nodeType===3&&en[n.textContent.trim()])localized.push([n,n.textContent.trim(),n.textContent.endsWith(' ')?' ':'']);}}
-function updateLanguageControls(){const ko=lang==='ko',title='SAVE THE CAT.';document.title=title;$('.wordmark').textContent=title;$('.intro-title h1').innerHTML='SAVE<br>THE CAT.';$('#about h2').innerHTML='SAVE<br>THE CAT.';$('#logToggle').firstChild.textContent=ko?'기록 ':'LOG ';for(const selector of ['#aboutToggle','#introAbout']){const button=$(selector);button.textContent='?';button.setAttribute('aria-label',ko?'작업 설명':'About the work');button.title=ko?'작업 설명':'About the work';}manualTab.textContent=ko?'수동':'MANUAL';agentTab.textContent=ko?'자동':'AUTO';humanTab.textContent=ko?'인간':'HUMAN';agentViewTab.textContent=ko?'에이전트':'AGENT';operationLabel.textContent=ko?'작동':'OPERATION';viewLabel.textContent=ko?'시점':'VIEW';modeGroup.setAttribute('aria-label',ko?'작동 방식':'Operation mode');viewGroup.setAttribute('aria-label',ko?'관찰 시점':'Viewpoint');viewButton.textContent=ko?(machineEye?'시점: 에이전트':'시점: 관객'):(machineEye?'VIEW: AGENT':'VIEW: VISITOR');updateRunButton();$('#step').textContent=ko?'다음 행동':'STEP';$('#reset').textContent=ko?'초기화':'RESET';$('#about .credit').textContent=ko?'김한나 / HLCIRN · 인터랙티브 웹 실험':'HANNA KIM / HLCIRN · INTERACTIVE WEB EXPERIMENT';for(const [selector,k,e] of [['#stage','구조 에이전트 실시간 시뮬레이션','Live simulation of the rescue agent'],['#canvas','고양이를 구조하고 다시 상자에 넣는 집게','The claw rescues the cat, then returns it to the enclosure'],['#logPanel','에이전트 작동 기록','Agent operation log'],['#logClose','기록 닫기','Close log'],['#aboutClose','설명 닫기','Close description']])$(selector).setAttribute('aria-label',ko?k:e);hero.alt=ko?'산업용 금속 집게':'Industrial three-fingered metal claw';}
+function updateLanguageControls(){const ko=lang==='ko',title='SAVE THE CAT.';document.title=title;$('.wordmark').textContent=title;$('.intro-title h1').innerHTML='SAVE<br>THE CAT.';$('#about h2').innerHTML='SAVE<br>THE CAT.';$('#logToggle').firstChild.textContent=ko?'기록 ':'LOG ';for(const selector of ['#aboutToggle','#introAbout']){const button=$(selector);button.textContent='?';button.setAttribute('aria-label',ko?'작업 설명':'About the work');button.title=ko?'작업 설명':'About the work';}manualTab.textContent=ko?'수동':'MANUAL';agentTab.textContent=ko?'자동':'AUTO';humanTab.textContent=ko?'인간':'HUMAN';agentViewTab.textContent=ko?'에이전트':'AGENT';operationLabel.textContent=ko?'작동':'OPERATION';viewLabel.textContent=ko?'시점':'VIEW';candyButton.title=ko?'상자에 사탕 넣기':'Drop candy into the box';candyButton.setAttribute('aria-label',candyButton.title);modeGroup.setAttribute('aria-label',ko?'작동 방식':'Operation mode');viewGroup.setAttribute('aria-label',ko?'관찰 시점':'Viewpoint');viewButton.textContent=ko?(machineEye?'시점: 에이전트':'시점: 관객'):(machineEye?'VIEW: AGENT':'VIEW: VISITOR');updateRunButton();$('#step').textContent=ko?'다음 행동':'STEP';$('#reset').textContent=ko?'초기화':'RESET';$('#about .credit').textContent=ko?'김한나 / HLCIRN · 인터랙티브 웹 실험':'HANNA KIM / HLCIRN · INTERACTIVE WEB EXPERIMENT';for(const [selector,k,e] of [['#stage','구조 에이전트 실시간 시뮬레이션','Live simulation of the rescue agent'],['#canvas','고양이를 구조하고 다시 상자에 넣는 집게','The claw rescues the cat, then returns it to the enclosure'],['#logPanel','에이전트 작동 기록','Agent operation log'],['#logClose','기록 닫기','Close log'],['#aboutClose','설명 닫기','Close description']])$(selector).setAttribute('aria-label',ko?k:e);hero.alt=ko?'산업용 금속 집게':'Industrial three-fingered metal claw';}
 function setLanguage(next){lang=next;document.documentElement.lang=next;try{localStorage.setItem('cat-lang-v2',next)}catch{};for(const [n,key,space] of localized)n.textContent=tr(key)+space;$('#enter').textContent=lang==='en'?'YES':'수락';updateLanguageControls();document.querySelectorAll('.language-toggle').forEach(b=>{b.innerHTML=lang==='en'?'KO / <b>EN</b>':'<b>KO</b> / EN';b.setAttribute('aria-label',lang==='en'?'Switch to Korean':'영어로 전환')});for(const li of $('#eventList').children){li.querySelector('strong').textContent=lang==='en'?li.dataset.type:typeKo[li.dataset.type]||li.dataset.type;li.querySelector('strong').nextSibling.textContent=translateLog(li.dataset.message)}if(started)display();}
 document.querySelectorAll('.language-toggle').forEach(b=>b.addEventListener('click',()=>setLanguage(lang==='en'?'ko':'en')));setLanguage(lang);
 
